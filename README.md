@@ -7,7 +7,7 @@ runs a copy of the game that you own. The repository contains no game files.
 
 | Game | Folder | You need | Status |
 | --- | --- | --- | --- |
-| OMORI | [games/omori](games/omori/README.md) | The Steam version, installed on a Mac | Plays in the Simulator. Play on a real device isn't verified yet. See the [report](games/omori/REPORT.md). |
+| OMORI | [games/omori](games/omori/README.md) | The Steam version, installed on a Mac | Works on an iPhone. Not tested on an iPad. See the [report](games/omori/REPORT.md). |
 
 A built app contains the game's files. Keep it for personal use, and never share
 or publish it.

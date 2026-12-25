@@ -1,13 +1,13 @@
-# Status report: 2026-12-24
+# Status report: 2026-12-25
 
-The game runs from the title screen into play in the Simulator. Play on a real
-device isn't verified yet.
+The game works on an iPhone. The detailed tests ran in the Simulator. The iPad
+has no build yet.
 
 ## Devices
 
 | Device | State |
 | --- | --- |
-| iPhone | The build with the joystick and the cheats is installed, but it has not run, because the phone was locked. An earlier build, without them, launched. Its log later contained one `AbortError` promise rejection. Nobody has investigated the cause. |
+| iPhone 18 Pro | Works, as reported by the owner on 2026-12-25. The report did not cover each feature. The app's log shows that the build with the joystick and the cheats started. It also has one `AbortError` promise rejection, without a visible effect. The cause is not known. |
 | iPad | Not installed, because the iPad was locked. |
 
 ## Verified in the Simulator (iOS 27.0)
@@ -27,9 +27,12 @@ device isn't verified yet.
 
 ## Not verified
 
+The iPhone report did not name these items, so they stay on the list.
+
 - Signing with a free Apple Account, or with a team other than the author's.
 - The first registration of a device through `scripts/build-device.sh`.
-- Sound, frame rate, memory, heat, and battery use on the iPhone and the iPad.
+- Sound, frame rate, memory, heat, and battery use, measured on a device.
+- Save and load on a device.
 - How the joystick feels under a thumb.
 - 8BitDo, DualSense, and Backbone controllers, and the controller shortcut for
   cheats.
