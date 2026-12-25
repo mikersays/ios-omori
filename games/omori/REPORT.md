@@ -58,4 +58,4 @@ device isn't verified yet.
 ## Rebuild and install
 
 See [README.md](README.md). For the tests, see
-[the playbook](knowledge/playbooks/build-test-install.md).
+[the playbook](../../knowledge/omori/playbooks/build-test-install.md).

@@ -1,6 +1,7 @@
-// Shared signing defaults. Do not put a team ID here.
+// Signing defaults that every game shares. Do not put a team ID here.
 // scripts/configure.sh writes yours to Signing.local.xcconfig, which Git ignores.
 DEVELOPMENT_TEAM =
-// Apple allows one team per bundle ID, so the default contains the team ID.
-OMORI_BUNDLE_ID = personal.omori.$(DEVELOPMENT_TEAM:default=local)
+// Each game adds its name, as in personal.<team ID>.omori. Apple allows one team
+// per bundle ID, so the default prefix contains the team ID.
+BUNDLE_ID_PREFIX = personal.$(DEVELOPMENT_TEAM:default=local)
 #include? "Signing.local.xcconfig"

@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
-# Build a signed Omori.app for a real iPhone or iPad into build-device/.
-# Usage: scripts/build-device.sh [<device UDID>]
+# Build a signed app of one game for a real iPhone or iPad.
+# Usage: scripts/build-device.sh <game> [<device UDID>]
 # Pass the UDID for the first build, so that Xcode can register the device with
 # your team. Later builds do not need it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+usage="Usage: scripts/build-device.sh <game> [<device UDID>]"
+source scripts/game.sh
 
-for tool in node xcodegen ffmpeg ffprobe xcodebuild; do
+for tool in xcodegen xcodebuild; do
   command -v "$tool" >/dev/null || { echo "Install $tool first. See README.md." >&2; exit 1; }
 done
 if [ ! -f Signing.local.xcconfig ]; then
@@ -14,26 +16,25 @@ if [ ! -f Signing.local.xcconfig ]; then
   exit 1
 fi
 
-[ -f game/key.txt ] || node scripts/prepare-game.mjs
-scripts/build-web.sh
-xcodegen generate --quiet
-mkdir -p build
-app=build-device/Build/Products/Release-iphoneos/Omori.app
-# Xcode does not sign the app again when only the bundled web files change.
+"$game_dir/scripts/prepare.sh"
+xcodegen generate --quiet --spec "$game_dir/project.yml"
+log="$game_dir/build/device.log"
+mkdir -p "$game_dir/build"
+# Xcode does not sign the app again when only bundled files change.
 rm -rf "$app"
 
 destination="generic/platform=iOS"
-[ $# -eq 0 ] || destination="id=$1"
-build=(xcodebuild -quiet -project Omori.xcodeproj -scheme Omori -configuration Release
-  -destination "$destination" -derivedDataPath build-device
+[ $# -lt 2 ] || destination="id=$2"
+build=(xcodebuild -quiet -project "$game_dir/$project.xcodeproj" -scheme "$project" -configuration Release
+  -destination "$destination" -derivedDataPath "$game_dir/build-device"
   -allowProvisioningUpdates -allowProvisioningDeviceRegistration build)
 # Signing needs the login keychain, which only the desktop session has unlocked.
 # Over SSH, run the build in that session. This needs sudo.
 if [ "$(launchctl managername)" != Aqua ]; then
   build=(sudo launchctl asuser "$(id -u)" sudo -u "$(id -un)" env PATH="$PATH" "${build[@]}")
 fi
-if ! "${build[@]}" >build/device.log 2>&1; then
-  grep -E 'error:' build/device.log | sort -u >&2 || tail -20 build/device.log >&2
+if ! "${build[@]}" >"$log" 2>&1; then
+  grep -E 'error:' "$log" | sort -u >&2 || tail -20 "$log" >&2
   exit 1
 fi
 codesign --verify --deep --strict "$app"

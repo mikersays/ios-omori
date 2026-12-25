@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Save your Apple team ID, and optionally a bundle ID, for signing.
-# Usage: scripts/configure.sh [<team ID> [<bundle ID>]]
+# Save your Apple team ID, and optionally a bundle ID prefix, for every game.
+# Usage: scripts/configure.sh [<team ID> [<bundle ID prefix>]]
 # Without arguments, the script lists the teams of your development certificates.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -27,11 +27,11 @@ if ! [[ "$1" =~ ^[A-Z0-9]{10}$ ]]; then
   exit 1
 fi
 if [ $# -gt 1 ] && ! [[ "$2" =~ ^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$ ]]; then
-  echo "A bundle ID looks like com.example.omori." >&2
+  echo "A bundle ID prefix looks like com.example." >&2
   exit 1
 fi
 {
   echo "DEVELOPMENT_TEAM = $1"
-  if [ $# -gt 1 ]; then echo "OMORI_BUNDLE_ID = $2"; fi
+  if [ $# -gt 1 ]; then echo "BUNDLE_ID_PREFIX = $2"; fi
 } > Signing.local.xcconfig
 echo "Saved Signing.local.xcconfig. Git ignores this file."

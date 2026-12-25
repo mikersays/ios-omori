@@ -9,10 +9,10 @@ generated:
   at: "2026-12-25T07:39:04Z"
 sources:
   - id: spike
-    resource: ../../Spikes/Bridge/README.md
+    resource: ../../../games/omori/Spikes/Bridge/README.md
     title: Bridge and codec spike
   - id: prepare
-    resource: ../../scripts/prepare-game.mjs
+    resource: ../../../games/omori/scripts/prepare-game.mjs
     title: prepare-game.mjs
 ---
 

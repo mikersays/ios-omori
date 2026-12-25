@@ -1,6 +1,6 @@
 ---
 type: Playbook
-title: Build, test, and install
+title: Build, test, and install OMORI
 description: Commands to prepare the game files, test in the Simulator, and install on a device.
 tags: [omori, ios]
 status: draft
@@ -9,32 +9,34 @@ generated:
   at: "2026-12-25T13:00:00Z"
 sources:
   - id: build
-    resource: ../../scripts/build-device.sh
+    resource: ../../../scripts/build-device.sh
     title: build-device.sh
   - id: test
-    resource: ../../tools/sim-test.sh
+    resource: ../../../games/omori/tools/sim-test.sh
     title: sim-test.sh
 ---
 
 # Build and install
 
 1. Install OMORI (app 1150690) in Steam on this Mac.
-2. Copy the game files: `node scripts/prepare-game.mjs`. The script reads the key
-   from the Steam cache and never prints it.
-3. Save your team ID: `scripts/configure.sh <team ID>`.
-4. Build a signed app: `scripts/build-device.sh <UDID>`.[^build]
-5. Unlock the device, and then run `scripts/install-device.sh <UDID>`.
+2. Save your team ID: `scripts/configure.sh <team ID>`.
+3. Build a signed app: `scripts/build-device.sh omori <UDID>`.[^build] The first
+   build runs `games/omori/scripts/prepare-game.mjs`, which copies the game and
+   reads the key from the Steam cache. The script never prints the key.
+4. Unlock the device, and then run `scripts/install-device.sh omori <UDID>`.
 
 `Signing.xcconfig` holds the shared defaults. `configure.sh` writes your team and
-bundle ID to `Signing.local.xcconfig`, which Git ignores. Over SSH, the build
+bundle ID prefix to `Signing.local.xcconfig`, which Git ignores. Over SSH, the build
 script uses `sudo` to reach the desktop session's keychain.
 
-Keep the bundle ID the same between builds. A different ID installs a second
+Keep the prefix the same between builds. A different prefix installs a second
 app with no saves.
 
 # Test in the Simulator
 
-1. Generate the project: `scripts/build-web.sh && xcodegen generate`.
+Run these commands in `games/omori/`.
+
+1. Generate the project: `scripts/prepare.sh && xcodegen generate`.
 2. Build the `Omori` scheme for a Simulator into `build-sim/`, and install it.
    `sim-test.sh` reads the bundle ID from that build.
 3. Run a page script: `tools/sim-test.sh <UDID> tools/tests/<name>.js <image.png>`.[^test]

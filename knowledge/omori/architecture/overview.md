@@ -9,10 +9,10 @@ generated:
   at: "2026-12-25T07:39:04Z"
 sources:
   - id: server
-    resource: ../../App/Sources/GameServer.swift
+    resource: ../../../games/omori/App/Sources/GameServer.swift
     title: GameServer.swift
   - id: host
-    resource: ../../web/ios/host.js
+    resource: ../../../games/omori/web/ios/host.js
     title: host.js
   - id: nwcompat
     resource: https://github.com/fifomori/nwcompat
@@ -20,7 +20,8 @@ sources:
 ---
 
 OMORI is an RPG Maker MV game that runs in NW.js. The port runs the user's own
-Steam copy in a WKWebView. It has three layers:
+Steam copy in a WKWebView. Paths on this page
+are relative to `games/omori/`. The port has three layers:
 
 | Layer | Location | Job |
 | --- | --- | --- |

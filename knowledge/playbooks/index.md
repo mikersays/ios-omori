@@ -1,3 +1,3 @@
 # Playbook
 
-* [Build, test, and install](build-test-install.md) - Commands to prepare the game files, test in the Simulator, and install on a device.
+* [Add a game to the collection](add-a-game.md) - The folder layout and the rules that the shared scripts expect from every port.

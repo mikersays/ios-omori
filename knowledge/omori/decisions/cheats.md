@@ -9,7 +9,7 @@ generated:
   at: "2026-12-25T07:39:04Z"
 sources:
   - id: cheats
-    resource: ../../web/patches/omori/cheats.js
+    resource: ../../../games/omori/web/patches/omori/cheats.js
     title: cheats.js
 ---
 

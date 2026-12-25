@@ -1,31 +1,36 @@
-# Game files, the decryption key, and saves must never enter the repository.
-/game/
-/build/
-/build-device/
-/build-sim/
+# Game files, decryption keys, and saves must never enter the repository.
+# Every port keeps its copy of the game in games/<name>/game/.
+/games/*/game/
+key.txt
+omori-key*
+Secrets*
+*.rpgsave
+*.webm
+*.ogg
+
+# RPG Maker MV assets
+*.rpgmvp
+*.rpgmvo
+
+# OMORI's encrypted files
 *.OMORI
 *.AUBREY
 *.KEL
 *.HERO
 *.PLUTO
-*.rpgmvp
-*.rpgmvo
-*.rpgsave
-*.webm
-*.ogg
-omori-key*
-key.txt
-Secrets*
 
-# Your Apple team ID and bundle ID.
+# Your Apple team ID and bundle ID prefix
 /Signing.local.xcconfig
 
-# Generated project and dependencies
+# Generated files and dependencies
+build/
+build-device/
+build-sim/
 *.xcodeproj/
+/games/*/App/Info.plist
+/games/*/web/dist/
 node_modules/
 DerivedData/
 *.xcresult
 xcuserdata/
 .DS_Store
-/App/Info.plist
-/web/dist/
