@@ -6,6 +6,6 @@ description: How each game port in this collection works, why it is built this w
 
 # Subdirectories
 
-* [omori](omori/index.md)
-* [playbooks](playbooks/index.md) - 1 concept (Playbook)
-* [undertale](undertale/index.md)
+* [omori](omori/index.md) - The OMORI port: its web view host, file bridge, media, cheats, and tests. Read before you change it or port another RPG Maker MV game.
+* [playbooks](playbooks/index.md) - Procedures for the whole collection, such as how to add a game. Read before you start a new port.
+* [undertale](undertale/index.md) - The Undertale port: its Swift host, C bridge, and the Butterscotch engine. Read before you change it or port another GameMaker game.
