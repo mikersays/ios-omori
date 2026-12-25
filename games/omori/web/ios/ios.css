@@ -149,11 +149,11 @@ canvas {
     border: 2px solid rgba(255, 255, 255, 0.55);
     background: rgba(60, 60, 60, 0.35);
     box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
-    visibility: hidden;
+    opacity: 0.4;
 }
 
 .joystick-ring.active {
-    visibility: visible;
+    opacity: 1;
 }
 
 .joystick-knob {

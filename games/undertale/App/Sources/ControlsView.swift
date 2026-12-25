@@ -7,10 +7,16 @@ enum Key: Int, CaseIterable {
     case c = 67, x = 88, z = 90
 }
 
-/// Touch controls: a joystick that appears under the thumb on the left half of
-/// the screen, and three buttons on the right.
+/// Touch controls: a joystick for the left thumb, and three buttons on the right.
+///
+/// A drag works anywhere on the left half of the screen. The ring stays in the
+/// bar beside the picture, because a ring under the thumb hides the menus.
 final class ControlsView: UIView {
     var onKey: ((Key, Bool) -> Void)?
+    /// The width of the free bar on the left of the picture.
+    var barWidth: CGFloat = 0 { didSet { setNeedsLayout() } }
+    /// Runs at the start of each touch. Return true to ignore the touch.
+    var onTouch: (() -> Bool)?
 
     private static let radius: CGFloat = 56
     private static let deadZone: CGFloat = 14
@@ -54,7 +60,6 @@ final class ControlsView: UIView {
             view.layer.cornerRadius = size / 2
             view.backgroundColor = .white.withAlphaComponent(alpha)
             view.isUserInteractionEnabled = false
-            view.isHidden = true
             addSubview(view)
         }
         ring.layer.borderWidth = 2
@@ -76,6 +81,7 @@ final class ControlsView: UIView {
             button.view.bounds.size = CGSize(width: size, height: size)
             button.view.center = center
         }
+        if stick == nil { rest() }
     }
 
     /// Lifts every key. A press must never outlive its touch.
@@ -89,6 +95,7 @@ final class ControlsView: UIView {
     // MARK: - Touches
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        if onTouch?() == true { return }
         for touch in touches {
             let point = touch.location(in: self)
             if let index = nearestButton(to: point) {
@@ -97,6 +104,8 @@ final class ControlsView: UIView {
                 stick = touch
                 center0 = point
                 drawStick(at: point)
+                ring.alpha = 1
+                knob.alpha = 1
             }
         }
     }
@@ -183,17 +192,25 @@ final class ControlsView: UIView {
         directions = new
     }
 
+    /// Draws the ring at the thumb's height, but beside the picture.
     private func drawStick(at point: CGPoint) {
-        ring.center = center0
-        knob.center = point
-        ring.isHidden = false
-        knob.isHidden = false
+        let margin = Self.radius + 8
+        ring.center = CGPoint(x: min(center0.x, max(barWidth - margin, margin)),
+                              y: min(max(center0.y, margin), bounds.height - margin))
+        knob.center = CGPoint(x: ring.center.x + point.x - center0.x, y: ring.center.y + point.y - center0.y)
+    }
+
+    /// Shows a faint ring that marks where the thumb can rest.
+    private func rest() {
+        center0 = CGPoint(x: barWidth, y: bounds.height * 0.65)
+        drawStick(at: center0)
+        ring.alpha = 0.5
+        knob.alpha = 0.5
     }
 
     private func endStick() {
         stick = nil
-        ring.isHidden = true
-        knob.isHidden = true
+        rest()
         set([])
     }
 }

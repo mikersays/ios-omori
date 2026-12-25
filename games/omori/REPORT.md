@@ -21,7 +21,7 @@ has no build yet.
 | Speed | About 60 frames per second on the title screen, a map, a battle, and a movie. |
 | Sound | Measured output for music and a sound effect. Sound stops when the app leaves the screen, and it resumes when the app returns. |
 | Movies | One VP8 movie and the converted VP9 movie play. |
-| Joystick | Real system touches walk in all four directions, also from the screen edge. Synthetic events cover the dead zone, diagonals, a held direction with A pressed, and every release. |
+| Joystick | The ring stays beside the picture, so that it does not cover the menus. The owner has not confirmed this change on a device yet. Real system touches walk in all four directions, also from the screen edge. Synthetic events cover the dead zone, diagonals, a held direction with A pressed, and every release. |
 | Cheats | Each cheat changes the game's value. Level, money, statistics, and a skill survive a save and a cold launch. Undo restores the save byte for byte. |
 | Memory | The web process used 842 MB, the app 283 MB, and the GPU process 246 MB after a test session. |
 

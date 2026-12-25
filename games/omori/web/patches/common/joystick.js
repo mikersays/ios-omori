@@ -1,11 +1,14 @@
 const { VirtualGamepad } = require("virtual-gamepad");
 
 const RADIUS = 56; // the ring, in points
+const MARGIN = RADIUS + 8; // the ring's center, from the edges of its bar
 const DEAD_ZONE = 14; // a smaller movement gives no direction
 const SWITCH_RATIO = 1.35; // how far past a diagonal the thumb must go to change axis
 const BUTTONS = { up: 12, down: 13, left: 14, right: 15 };
 
-// A joystick that appears under the thumb, anywhere on the left half.
+// A joystick for the left thumb. A drag works anywhere on the left half of the
+// screen. The ring stays in the bar beside the picture, because a ring under the
+// thumb hides the menus.
 //
 // It presses the direction buttons of the virtual gamepad, because the game
 // moves in four directions and repeats a held button at its own rate in menus.
@@ -32,8 +35,10 @@ class Joystick {
                 if (e.pointerId === this.pointer) this.release();
             });
         }
+        window.addEventListener("resize", () => this.rest());
         window.addEventListener("blur", () => this.release());
         document.addEventListener("visibilitychange", () => this.release());
+        this.rest();
     }
 
     start(e) {
@@ -56,7 +61,7 @@ class Joystick {
         let y = e.clientY - this.center.y;
         const distance = Math.hypot(x, y);
         if (distance > RADIUS) {
-            // The ring follows the thumb, so that a reversal is short.
+            // The center follows the thumb, so that a reversal is short.
             const excess = 1 - RADIUS / distance;
             this.center.x += x * excess;
             this.center.y += y * excess;
@@ -84,8 +89,23 @@ class Joystick {
         for (const name in BUTTONS) VirtualGamepad.instance.buttons[BUTTONS[name]].pressed = name === direction;
     }
 
+    // The width of the free bar on the left of the picture.
+    static barWidth() {
+        return Graphics._canvas ? Graphics._canvas.getBoundingClientRect().left : 0;
+    }
+
+    // Shows a faint ring that marks where the thumb can rest.
+    rest() {
+        if (this.pointer !== null) return;
+        this.center = { x: Joystick.barWidth(), y: window.innerHeight * 0.65 };
+        this.draw(0, 0);
+    }
+
+    // Draws the ring at the thumb's height, but beside the picture.
     draw(x, y) {
-        this.ring.style.transform = `translate(${this.center.x - RADIUS}px, ${this.center.y - RADIUS}px)`;
+        const left = Math.min(this.center.x, Math.max(Joystick.barWidth() - MARGIN, MARGIN));
+        const top = Math.min(Math.max(this.center.y, MARGIN), window.innerHeight - MARGIN);
+        this.ring.style.transform = `translate(${left - RADIUS}px, ${top - RADIUS}px)`;
         this.knob.style.transform = `translate(${x}px, ${y}px)`;
     }
 
@@ -93,6 +113,7 @@ class Joystick {
         this.pointer = null;
         this.set(null);
         this.ring.classList.remove("active");
+        this.rest();
     }
 }
 

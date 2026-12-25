@@ -8,7 +8,7 @@ runs a copy of the game that you own. The repository contains no game files.
 | Game | Folder | You need | Status |
 | --- | --- | --- | --- |
 | OMORI | [games/omori](games/omori/README.md) | The Steam version, installed on a Mac | Works on an iPhone. Not tested on an iPad. See the [report](games/omori/REPORT.md). |
-| Undertale | [games/undertale](games/undertale/README.md) | The Steam version, installed on a Mac | In progress. See the [report](games/undertale/REPORT.md). |
+| Undertale | [games/undertale](games/undertale/README.md) | The Steam version, installed on a Mac | Starts on an iPhone. The first area plays in the Simulator. See the [report](games/undertale/REPORT.md). |
 
 A built app contains the game's files. Keep it for personal use, and never share
 or publish it.

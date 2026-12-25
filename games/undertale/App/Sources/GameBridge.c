@@ -4,6 +4,7 @@
 #include "GameBridge.h"
 
 #include <errno.h>
+#include <math.h>
 #include <pthread.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -161,6 +162,39 @@ static void applyKeys(void) {
 void game_play_inputs(const char *path) {
     inputs = InputRecording_createPlayer(path, NULL);
     inputFrame = 0;
+}
+
+// MARK: - Tests
+
+/// miniaudio calls this with the mixed output.
+static void recordSound(void *file, float *samples, ma_uint64 frames) {
+    fwrite(samples, sizeof(float) * 2, frames, file); // Stereo.
+}
+
+void game_record_sound(const char *path) {
+    if (!runner) return;
+    ma_engine *engine = &((MaAudioSystem *)runner->audioSystem)->engine;
+    engine->pProcessUserData = fopen(path, "wb");
+    if (engine->pProcessUserData) engine->onProcess = recordSound;
+    logInfo("app: records %u Hz, %u channels", ma_engine_get_sample_rate(engine), ma_engine_get_channels(engine));
+}
+
+void game_log_state(bool list) {
+    if (!runner) return;
+    MaAudioSystem *audio = (MaAudioSystem *)runner->audioSystem;
+    float x = -1, y = -1;
+    for (int i = 0; i < arrlen(runner->instances); i++) {
+        Instance *instance = runner->instances[i];
+        if (instance->objectIndex < 0 || !instance->active || instance->destroyed) continue;
+        const char *name = runner->dataWin->objt.objects[instance->objectIndex].name;
+        if (list) logInfo("  %s %g %g", name, instance->x, instance->y);
+        if (strcmp(name, "obj_mainchara") == 0) x = instance->x, y = instance->y;
+    }
+    int playing = 0;
+    for (int i = 0; i < MAX_SOUND_INSTANCES; i++) {
+        playing += audio->instances[i].active && ma_sound_is_playing(&audio->instances[i].maSound);
+    }
+    logInfo("TEST STATE frame %d %s player %g,%g, %d sounds", runner->frameCount, runner->currentRoom->name, x, y, playing);
 }
 
 // MARK: - Frames

@@ -23,6 +23,10 @@ final class GameViewController: UIViewController {
     private var stepsPerTick = 0 // Zero means normal speed. Only tests change it.
     private var stopFrame = Int.max
     private var logsKeys = false
+    private var playPath: String?
+    private var playedLine = 0
+    private var held: [Key] = []
+    private var heldSteps = 0
 
     override var prefersHomeIndicatorAutoHidden: Bool { true }
     override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { .all }
@@ -36,6 +40,7 @@ final class GameViewController: UIViewController {
         message.textAlignment = .center
         message.numberOfLines = 0
         controls.onKey = { [weak self] key, down in self?.press(key, down, from: "touch") }
+        controls.onTouch = { [weak self] in self?.restartIfEnded() ?? false }
         for subview in [frameView, message, controls] { view.addSubview(subview) }
 
         game_log_to(documents.appendingPathComponent("log.txt").path)
@@ -52,6 +57,7 @@ final class GameViewController: UIViewController {
         frameView.bounds.size = FrameView.fit(in: view.bounds.size, scale: frameView.contentScaleFactor)
         frameView.center = CGPoint(x: view.bounds.midX, y: view.bounds.midY)
         controls.frame = view.bounds
+        controls.barWidth = frameView.frame.minX
         message.frame = view.bounds.insetBy(dx: 40, dy: 40)
     }
 
@@ -74,10 +80,14 @@ final class GameViewController: UIViewController {
         frameView.layoutIfNeeded()
         EAGLContext.setCurrent(frameView.context)
         let begin = CACurrentMediaTime()
-        running = game_start(dataPath, documents.appendingPathComponent("save").path, frameView.framebuffer)
-        // The audio library picks a category that can record. The game needs
-        // playback only, which also ignores the ring switch.
+        // Before the engine opens the audio device.
         activateAudio()
+        running = game_start(dataPath, documents.appendingPathComponent("save").path, frameView.framebuffer)
+        #if targetEnvironment(simulator)
+        if ProcessInfo.processInfo.environment["UNDERTALE_RECORD"] != nil {
+            game_record_sound(documents.appendingPathComponent("sound.f32").path)
+        }
+        #endif
         message.text = running ? nil : "The game data did not load.\nSee log.txt in the Files app."
         game_log(String(format: "app: started in %.1f s, %d x %d pixels", CACurrentMediaTime() - begin,
                         frameView.width, frameView.height))
@@ -92,6 +102,9 @@ final class GameViewController: UIViewController {
         }
         let elapsed = last == 0 ? 0 : link.timestamp - last
         last = link.timestamp
+        #if targetEnvironment(simulator)
+        if playPath != nil { return playCommands() }
+        #endif
         if stepsPerTick > 0 {
             // Presenting waits for the display, so show only the last step.
             for index in 1...stepsPerTick where running {
@@ -241,8 +254,10 @@ final class GameViewController: UIViewController {
         becomeFirstResponder()
     }
 
+    /// Playback only, which also ignores the ring switch.
     private func activateAudio() {
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
+        try? AVAudioSession.sharedInstance().setPreferredSampleRate(48000)
         try? AVAudioSession.sharedInstance().setActive(true)
     }
 
@@ -260,9 +275,36 @@ final class GameViewController: UIViewController {
         let settings = ProcessInfo.processInfo.environment
         if let path = settings["UNDERTALE_DATA"] { dataPath = path }
         if let path = settings["UNDERTALE_INPUTS"] { game_play_inputs(path) }
+        playPath = settings["UNDERTALE_PLAY"]
         logsKeys = settings["UNDERTALE_LOG_KEYS"] != nil
         stepsPerTick = Int(settings["UNDERTALE_SPEED"] ?? "") ?? 0
         stopFrame = Int(settings["UNDERTALE_STOP"] ?? "") ?? .max
+    }
+
+    /// Plays commands that tools/play.sh adds to a file, one per line, and stops
+    /// the game between them. "right+x 30" holds two keys for 30 steps, "- 10"
+    /// waits, and "list" logs the objects in the room.
+    private func playCommands() {
+        for index in 1...max(stepsPerTick, 1) where running {
+            if heldSteps == 0 {
+                for key in held { press(key, false, from: "test") }
+                held = []
+                let lines = ((try? String(contentsOfFile: playPath!, encoding: .utf8)) ?? "").split(separator: "\n")
+                guard playedLine < lines.count else { return }
+                let words = lines[playedLine].split(separator: " ")
+                playedLine += 1
+                if words[0] == "state" || words[0] == "list" {
+                    game_log_state(words[0] == "list")
+                    game_log("TEST PLAYED \(playedLine)")
+                    return
+                }
+                held = words[0].split(separator: "+").compactMap { name in Key.allCases.first { "\($0)" == name } }
+                heldSteps = Int(words[1])!
+                for key in held { press(key, true, from: "test") }
+            }
+            heldSteps -= 1
+            step(seconds: 1 / game_rate(), show: index == stepsPerTick || heldSteps == 0)
+        }
     }
     #endif
 }

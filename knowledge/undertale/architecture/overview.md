@@ -37,9 +37,13 @@ Butterscotch interprets.[^engine] Paths on this page are relative to
 - **OpenGL ES 3:** the engine's Android code draws with it, and the iOS 27.2 SDK
   still contains it, although Apple deprecated it. `__ANDROID__` is defined only
   for the graphics files and the bridge.[^project]
-- **miniaudio as Objective-C:** the library calls `AVAudioSession` on iOS. It
-  selects a category that can record, so the app sets `.playback` after each
-  start.
+- **Playback-only sound:** by default, miniaudio selects an iOS session that can
+  also record, and the sound then ran at 8,000 Hz in the Simulator.
+  `EngineAudio.m` compiles the engine's audio file with a context that leaves
+  the session alone and asks for 48,000 Hz.
+- **Joystick beside the picture:** a drag works anywhere on the left half of the
+  screen, but the ring stays in the black bar. A ring under the thumb covered the
+  menus. OMORI uses the same rule.
 - **Keys for all input:** touch and controllers press the keyboard keys that
   Undertale reads. A key stays down for at least one game step, because a short
   tap can start and end between two steps.[^bridge]
@@ -47,6 +51,14 @@ Butterscotch interprets.[^engine] Paths on this page are relative to
   uses at least 95% of the space.
 - **Left out:** physics, FMOD, and video. Butterscotch supports them, but they
   add dependencies.
+
+# Tests
+
+- `tools/play.sh` steers the game in the Simulator with commands such as
+  `"right 30"` and `"z 2"`. The game stops between calls, and the app records its
+  sound.
+- `tools/sim-test.sh` replays recorded keys and stops at a frame.
+- The `UndertaleUITests` target sends real touches.
 
 [^bridge]: GameBridge.c
 [^project]: project.yml

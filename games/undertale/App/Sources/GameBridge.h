@@ -33,3 +33,8 @@ void game_log(const char *message);
 
 /// For tests: plays recorded keys from a Butterscotch input file.
 void game_play_inputs(const char *path);
+/// For tests: logs the room, the player's position, and the number of playing
+/// sounds. With `list`, also logs every object in the room.
+void game_log_state(bool list);
+/// For tests: writes the mixed sound to a file as 32-bit float stereo.
+void game_record_sound(const char *path);

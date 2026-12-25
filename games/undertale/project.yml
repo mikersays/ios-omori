@@ -72,9 +72,8 @@ targets:
       - path: engine/src/physics/physics.c
       - path: engine/src/physics/disabled/physics_disabled.c
       - path: engine/src/video/null_video.c
-      - path: engine/src/audio/miniaudio/ma_audio_system.c
-        # On iOS, miniaudio calls Objective-C.
-        compilerFlags: ["-x", "objective-c"]
+      # Includes the engine's ma_audio_system.c.
+      - path: App/Sources/EngineAudio.m
       - path: engine/vendor/base64/base64.c
       - path: engine/vendor/md5/md5.c
       - path: engine/vendor/miniz
@@ -92,7 +91,7 @@ targets:
     platform: iOS
     sources:
       - path: App/Sources
-        excludes: [GameBridge.c]
+        excludes: [GameBridge.c, EngineAudio.m]
       - path: App/Sources/GameBridge.c
         compilerFlags: [-D__ANDROID__=1]
       - path: App/Assets.xcassets
