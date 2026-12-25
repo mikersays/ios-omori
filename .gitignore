@@ -1,0 +1,31 @@
+# Game files, the decryption key, and saves must never enter the repository.
+/game/
+/build/
+/build-device/
+/build-sim/
+*.OMORI
+*.AUBREY
+*.KEL
+*.HERO
+*.PLUTO
+*.rpgmvp
+*.rpgmvo
+*.rpgsave
+*.webm
+*.ogg
+omori-key*
+key.txt
+Secrets*
+
+# Your Apple team ID and bundle ID.
+/Signing.local.xcconfig
+
+# Generated project and dependencies
+*.xcodeproj/
+node_modules/
+DerivedData/
+*.xcresult
+xcuserdata/
+.DS_Store
+/App/Info.plist
+/web/dist/

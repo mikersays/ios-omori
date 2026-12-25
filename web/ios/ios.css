@@ -1,0 +1,166 @@
+html,
+body {
+    margin: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+canvas {
+    image-rendering: pixelated;
+}
+
+/* Hidden while a game controller is connected. */
+.nwcompat-gamepad.controller {
+    display: none;
+}
+
+/* A dark edge keeps the controls visible over a white screen. */
+.nwcompat-gamepad .button {
+    color: rgba(255, 255, 255, 0.6);
+    background-color: rgba(60, 60, 60, 0.35);
+    outline-color: rgba(255, 255, 255, 0.4);
+    outline-width: 2px;
+    outline-offset: -2px;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+    font: 600 18px -apple-system, sans-serif;
+}
+
+.cheats-open {
+    position: absolute;
+    left: 24px;
+    top: 68px;
+    padding: 7px 10px;
+    pointer-events: auto;
+    color: rgba(255, 255, 255, 0.7);
+    background: rgba(60, 60, 60, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 9px;
+    font: 600 12px -apple-system, sans-serif;
+}
+
+.nwcompat-gamepad.edit .cheats-open {
+    display: none;
+}
+
+.cheats {
+    position: fixed;
+    inset: 0;
+    z-index: 200000;
+    display: flex;
+    flex-direction: column;
+    padding: 12px max(env(safe-area-inset-right), 20px) 0 max(env(safe-area-inset-left), 20px);
+    color: #eee;
+    background: rgba(16, 16, 20, 0.96);
+    font: 16px -apple-system, sans-serif;
+}
+
+.cheats[hidden] {
+    display: none;
+}
+
+.cheats .head,
+.cheats .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.cheats .head button:last-child {
+    margin-left: auto;
+}
+
+.cheats .row {
+    min-height: 44px;
+    padding: 5px 0;
+    border-bottom: 1px solid #2c2c34;
+}
+
+.cheats .label {
+    flex: 1 1 200px;
+}
+
+.cheats .status,
+.cheats .note {
+    margin: 8px 0;
+    color: #a9a9b8;
+    font-size: 14px;
+}
+
+.cheats .body {
+    flex: 1;
+    overflow-y: auto;
+    padding-bottom: 28px;
+    -webkit-overflow-scrolling: touch;
+}
+
+.cheats button {
+    min-width: 48px;
+    min-height: 38px;
+    padding: 0 14px;
+    color: #eee;
+    background: #33333d;
+    border: 2px solid transparent;
+    border-radius: 9px;
+    font: inherit;
+}
+
+.cheats button.on {
+    color: #111;
+    background: #eee;
+}
+
+.cheats button:focus {
+    border-color: #6aa9ff;
+    outline: none;
+}
+
+.cheats button:disabled {
+    opacity: 0.35;
+}
+
+/* Covers the left half of the screen, below the other controls on that side. */
+.joystick-zone {
+    position: absolute;
+    inset: 0 50% 0 0;
+    pointer-events: auto;
+    touch-action: none;
+}
+
+.nwcompat-gamepad.edit .joystick-zone {
+    display: none;
+}
+
+.joystick-ring,
+.joystick-knob {
+    position: absolute;
+    border-radius: 50%;
+    box-sizing: border-box;
+    pointer-events: none;
+}
+
+.joystick-ring {
+    left: 0;
+    top: 0;
+    width: 112px;
+    height: 112px;
+    border: 2px solid rgba(255, 255, 255, 0.55);
+    background: rgba(60, 60, 60, 0.35);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+    visibility: hidden;
+}
+
+.joystick-ring.active {
+    visibility: visible;
+}
+
+.joystick-knob {
+    left: 29px;
+    top: 29px;
+    width: 50px;
+    height: 50px;
+    background: rgba(255, 255, 255, 0.6);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+}

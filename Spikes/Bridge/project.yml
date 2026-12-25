@@ -1,0 +1,24 @@
+name: BridgeSpike
+options:
+  deploymentTarget:
+    iOS: "18.0"
+settings:
+  base:
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "5.0"
+targets:
+  BridgeSpike:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+      - path: build/media
+        type: folder
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: personal.omori.spike
+        TARGETED_DEVICE_FAMILY: "1,2"
+    info:
+      path: build/Info.plist
+      properties:
+        UILaunchScreen: {}
