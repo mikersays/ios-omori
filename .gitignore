@@ -19,6 +19,16 @@ Secrets*
 *.HERO
 *.PLUTO
 
+# GameMaker game data
+data.win
+game.ios
+game.unx
+game.droid
+audiogroup*.dat
+
+# Third-party engines that a prepare script downloads
+/games/*/engine/
+
 # Your Apple team ID and bundle ID prefix
 /Signing.local.xcconfig
 

@@ -1,0 +1,161 @@
+name: Undertale
+options:
+  deploymentTarget:
+    iOS: "18.0"
+configFiles:
+  Debug: ../../Signing.xcconfig
+  Release: ../../Signing.xcconfig
+settings:
+  base:
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "5.0"
+    GCC_C_LANGUAGE_STANDARD: gnu11
+    CLANG_ENABLE_OBJC_ARC: NO
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    GCC_PREPROCESSOR_DEFINITIONS:
+      - $(inherited)
+      - ENABLE_MODERN_GL=1
+      - ENABLE_WAD14=1
+      - ENABLE_WAD16=1
+      - ENABLE_WAD17=1
+      - ENABLE_VM_STUB_LOGS=1
+      - USE_MINIAUDIO=1
+      - MA_NO_RUNTIME_LINKING=1
+      - USE_WUFFS_IMGDEC=1
+      - BUTTERSCOTCH_VIDEO_NULL=1
+      - MINIZ_NO_ARCHIVE_APIS=1
+      - MINIZ_NO_STDIO=1
+      - GLES_SILENCE_DEPRECATION=1
+    HEADER_SEARCH_PATHS:
+      - $(SRCROOT)/App/Compat
+      - $(SRCROOT)/engine/src
+      - $(SRCROOT)/engine/src/audio/miniaudio
+      - $(SRCROOT)/engine/src/gl
+      - $(SRCROOT)/engine/src/gl_common
+      - $(SRCROOT)/engine/src/image
+      - $(SRCROOT)/engine/src/video
+      - $(SRCROOT)/engine/vendor/base64
+      - $(SRCROOT)/engine/vendor/bzip2
+      - $(SRCROOT)/engine/vendor/md5
+      - $(SRCROOT)/engine/vendor/miniaudio
+      - $(SRCROOT)/engine/vendor/miniz
+      - $(SRCROOT)/engine/vendor/sha1
+      - $(SRCROOT)/engine/vendor/stb/ds
+      - $(SRCROOT)/engine/vendor/stb/image
+      - $(SRCROOT)/engine/vendor/stb/vorbis
+      - $(SRCROOT)/engine/vendor/wuffs
+targets:
+  Engine:
+    type: library.static
+    platform: iOS
+    settings:
+      base:
+        GCC_WARN_INHIBIT_ALL_WARNINGS: YES
+        # An interpreter is too slow without optimization, also in debug builds.
+        GCC_OPTIMIZATION_LEVEL: 3
+    sources:
+      - path: engine/src
+        includes: ["*.c"]
+        excludes: [loop.c]
+      - path: engine/src/android/stb_impl.c
+      - path: engine/src/default_font
+        includes: ["*.c"]
+      # The Android path of the graphics code uses OpenGL ES 3, as iOS does.
+      - path: engine/src/gl
+        includes: ["*.c"]
+        compilerFlags: [-D__ANDROID__=1]
+      - path: engine/src/gl_common
+        includes: ["*.c"]
+        compilerFlags: [-D__ANDROID__=1]
+      - path: engine/src/image
+        includes: ["*.c"]
+      - path: engine/src/physics/physics.c
+      - path: engine/src/physics/disabled/physics_disabled.c
+      - path: engine/src/video/null_video.c
+      - path: engine/src/audio/miniaudio/ma_audio_system.c
+        # On iOS, miniaudio calls Objective-C.
+        compilerFlags: ["-x", "objective-c"]
+      - path: engine/vendor/base64/base64.c
+      - path: engine/vendor/md5/md5.c
+      - path: engine/vendor/miniz
+        includes: ["*.c"]
+      - path: engine/vendor/sha1/sha1.c
+      - path: engine/vendor/wuffs/wuffs-v0.4.c
+      - path: engine/vendor/bzip2/bz_internal_error.c
+      - path: engine/vendor/bzip2/bzlib.c
+      - path: engine/vendor/bzip2/crctable.c
+      - path: engine/vendor/bzip2/decompress.c
+      - path: engine/vendor/bzip2/huffman.c
+      - path: engine/vendor/bzip2/randtable.c
+  Undertale:
+    type: application
+    platform: iOS
+    sources:
+      - path: App/Sources
+        excludes: [GameBridge.c]
+      - path: App/Sources/GameBridge.c
+        compilerFlags: [-D__ANDROID__=1]
+      - path: App/Assets.xcassets
+    dependencies:
+      - target: Engine
+      - sdk: OpenGLES.framework
+      - sdk: AVFoundation.framework
+      - sdk: AudioToolbox.framework
+      - sdk: GameController.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).undertale
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_OBJC_BRIDGING_HEADER: App/Sources/Undertale-Bridging-Header.h
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: UNDERTALE
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        UIRequiresFullScreen: true
+        UIStatusBarHidden: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        # Shows the saves in the Files app.
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        GCSupportsControllerUserInteraction: true
+        GCSupportedGameControllers:
+          - ProfileName: ExtendedGamepad
+        ITSAppUsesNonExemptEncryption: false
+    postCompileScripts:
+      - name: Bundle the game files
+        basedOnDependencyAnalysis: false
+        script: |
+          set -e
+          if [ ! -f "$SRCROOT/game/ready" ]; then
+            # A Simulator test can load another game with UNDERTALE_DATA.
+            [ "$PLATFORM_NAME" = iphonesimulator ] && exit 0
+            echo "error: run scripts/prepare.sh first."
+            exit 1
+          fi
+          rsync -a --delete --exclude ready "$SRCROOT/game/" \
+            "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/game/"
+  UndertaleUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: Tests/UndertaleUITests
+    dependencies:
+      - target: Undertale
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).undertale.uitests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Undertale:
+    build:
+      targets:
+        Undertale: all
+        UndertaleUITests: [test]
+    test:
+      targets:
+        - UndertaleUITests

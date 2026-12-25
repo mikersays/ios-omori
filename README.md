@@ -8,6 +8,7 @@ runs a copy of the game that you own. The repository contains no game files.
 | Game | Folder | You need | Status |
 | --- | --- | --- | --- |
 | OMORI | [games/omori](games/omori/README.md) | The Steam version, installed on a Mac | Works on an iPhone. Not tested on an iPad. See the [report](games/omori/REPORT.md). |
+| Undertale | [games/undertale](games/undertale/README.md) | The Steam version, installed on a Mac | In progress. See the [report](games/undertale/REPORT.md). |
 
 A built app contains the game's files. Keep it for personal use, and never share
 or publish it.
@@ -65,7 +66,8 @@ See [the guide](knowledge/playbooks/add-a-game.md). The other files in
 
 ## License
 
-The code is under the [MIT License](LICENSE), except for third-party code, which
-keeps its own terms. Each game's README lists its third-party code. The games
+The code is under the [MIT License](LICENSE), with two exceptions:
+`games/undertale` is under the [GNU AGPL 3.0](games/undertale/LICENSE), and
+third-party code keeps its own terms. Each game's README lists its third-party code. The games
 belong to their owners, who don't endorse this project. The license doesn't
 cover the games or their files.
